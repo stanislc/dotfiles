@@ -264,13 +264,20 @@ plugins {
 // Options. osc-copy (linked to ~/.local/bin by install.sh, which is on PATH)
 // sends OSC 52 to every attached client, not just the focused one.
 copy_command "osc-copy"
-theme "onedark"
+theme "ayu-light"
 show_startup_tips false
-simplified_ui true
-default_layout "compact"
-pane_frames false
+simplified_ui false
+pane_frames true
 scroll_buffer_size 50000
 
 web_client {
     font "monospace"
+}
+theme_dark "ayu-dark"
+theme_light "ayu-light"
+pane_frame_style "full"
+ui {
+    pane_frames {
+        rounded_corners true
+    }
 }

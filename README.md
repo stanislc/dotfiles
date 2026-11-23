@@ -29,7 +29,8 @@ Then run `:PlugInstall` once in Vim/Neovim.
 1. **Links** configs into `$HOME` (existing files are backed up as `*.bak-<timestamp>`).
 2. **Installs packages** for the profile: Homebrew + `packages/Brewfile` on
    macOS, `packages/linux-sudo-packages.txt` via apt on Linux with sudo. On
-   no-sudo machines it points to `packages/linux-nosudo-notes.md` instead.
+   no-sudo machines it offers to install missing tmux into Conda base; other
+   package suggestions are in `packages/linux-nosudo-notes.md`.
    Conda is installed via the official miniforge installer when absent
    (never via brew or apt). Tools apt does not package — starship, sesh,
    atuin, lazygit — get user-local installs into `~/.local/bin` on Linux,
@@ -43,6 +44,8 @@ Useful flags:
 - `--profile macos|linux-sudo|linux-nosudo` — skip auto-detection (recommended on new hosts)
 - `--dry-run` — print every action without executing
 - `--skip-packages` — link configs only, install nothing (good for trying out the configs)
+- `-y`, `--yes` — accept installing missing tmux into Conda base on no-sudo Linux;
+  otherwise the installer asks interactively or skips it with a warning
 - `--force` — replace existing files instead of backing them up
 
 Re-running `install.sh` is safe: links and clones are idempotent.
@@ -102,6 +105,9 @@ the untracked local overrides above, not in the repo.
 - `home/.config/dotfiles/zsh/*.zsh`: zsh modules (history, completion, aliases, conda, tools, tmux)
 - `home/.config/tmux/tmux.conf`: tmux defaults, modal controls, restore behavior
 - `home/.config/tmux/scripts/*.sh`: tmux helper scripts
+  (`patch-tmux-digit.sh` runs before plugin initialization and changes generated
+  digit formats to long-form tmux variables, preventing recursive expansion
+  when TPM or tpack sources the plugin repeatedly)
 - `home/.config/zellij/config.kdl`: Zellij keybinds (tmux-style Ctrl+b mode) and
   theme — config only, zellij itself is not in the package lists
 - `home/.local/bin/osc-copy`: OSC 52 clipboard helper used by tmux and Zellij;

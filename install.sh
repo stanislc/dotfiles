@@ -6,10 +6,11 @@ profile=""
 dry_run=0
 force=0
 skip_packages=0
+assume_yes=0
 
 usage() {
   cat <<'USAGE'
-Usage: ./install.sh [--profile macos|linux-sudo|linux-nosudo] [--dry-run] [--force] [--skip-packages]
+Usage: ./install.sh [--profile macos|linux-sudo|linux-nosudo] [--dry-run] [--force] [--skip-packages] [-y|--yes]
 
 Links dotfiles into the current user's HOME, installs packages for the profile
 (Homebrew + Brewfile on macOS, system packages on linux-sudo), and bootstraps
@@ -17,6 +18,7 @@ tmux/vim plugin managers. Existing files are backed up unless they are already
 the expected symlink. Private local overrides are never touched.
 
   --skip-packages   Only link config files; install no software.
+  -y, --yes        Accept installing missing tmux into Conda base on no-sudo Linux.
 USAGE
 }
 
@@ -36,6 +38,10 @@ while (($#)); do
       ;;
     --skip-packages)
       skip_packages=1
+      shift
+      ;;
+    -y|--yes)
+      assume_yes=1
       shift
       ;;
     -h|--help)
@@ -195,6 +201,39 @@ install_release_bin() {
   rm -rf "$tmp"
 }
 
+ensure_user_tmux() {
+  local conda_root="$1" manager answer="" tmux_bin="$1/bin/tmux"
+  if command -v tmux >/dev/null 2>&1 && tmux -V >/dev/null 2>&1; then
+    return 0
+  fi
+  if [[ ! -x "$tmux_bin" ]] || ! "$tmux_bin" -V >/dev/null 2>&1; then
+    if ((dry_run)); then
+      echo "DRY-RUN: offer to install tmux into Conda base at $conda_root (-y accepts)."
+    elif ((!assume_yes)); then
+      if [[ -t 0 ]]; then
+        read -r -p "Install missing tmux into Conda base at $conda_root? [y/N] " answer || true
+      fi
+      case "$answer" in
+        y|Y|yes|YES) ;;
+        *) echo "tmux not installed; rerun with -y to install it into Conda base." >&2; return 0 ;;
+      esac
+    fi
+    manager="$conda_root/bin/mamba"
+    [[ -x "$manager" ]] || manager="$conda_root/bin/conda"
+    run "$manager" install -y --prefix "$conda_root" -c conda-forge tmux
+    if ((!dry_run)) && ! "$tmux_bin" -V >/dev/null 2>&1; then
+      echo "tmux installation did not produce a working $tmux_bin" >&2
+      return 1
+    fi
+  fi
+  # Expose tmux even when Conda base is not activated; never replace a local tool.
+  run mkdir -p "$HOME/.local/bin"
+  if [[ ! -e "$HOME/.local/bin/tmux" && ! -L "$HOME/.local/bin/tmux" ]]; then
+    run ln -s "$tmux_bin" "$HOME/.local/bin/tmux"
+  fi
+  export PATH="$HOME/.local/bin:$conda_root/bin:$PATH"
+}
+
 install_packages() {
   case "$profile" in
     macos)
@@ -284,13 +323,16 @@ install_packages() {
   # Conda comes from the official miniforge installer (never brew/apt).
   # Walk every detection root: PATH alone misses conda in non-login shells,
   # and a second install at ~/miniforge3 would shadow an existing root.
-  local _conda_root has_conda=0
-  for _conda_root in "$HOME/miniforge3" "$HOME/mambaforge" "$HOME/conda" \
+  local _conda_root="" _candidate has_conda=0
+  for _candidate in "$HOME/miniforge3" "$HOME/mambaforge" "$HOME/conda" \
     "$HOME/miniconda3" "$HOME/anaconda3" "$HOME/software/mambaforge" \
     /opt/homebrew/Caskroom/miniforge/base; do
-    [[ -x "$_conda_root/bin/conda" ]] && { has_conda=1; break; }
+    [[ -x "$_candidate/bin/conda" ]] && { _conda_root="$_candidate"; has_conda=1; break; }
   done
-  command -v conda >/dev/null 2>&1 && has_conda=1
+  if ((!has_conda)) && command -v conda >/dev/null 2>&1; then
+    _conda_root="$(conda info --base)"
+    has_conda=1
+  fi
   if ((!has_conda)); then
     # Private temp dir (0700, unpredictable name) — no symlink/TOCTOU window
     # on shared cluster hosts, same as install_release_bin.
@@ -300,6 +342,10 @@ install_packages() {
       "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
     run bash "$_mf" -b -p "$HOME/miniforge3"
     run rm -rf "$(dirname "$_mf")"
+    _conda_root="$HOME/miniforge3"
+  fi
+  if [[ "$profile" == linux-nosudo ]]; then
+    ensure_user_tmux "$_conda_root"
   fi
 }
 
@@ -332,6 +378,8 @@ clone_if_missing https://github.com/tmux-plugins/tpm "$HOME/.config/tmux/plugins
 # Headless tmux plugin install so no manual prefix+I is needed.
 if command -v tmux >/dev/null 2>&1 && [[ -x "$HOME/.config/tmux/plugins/tpm/bin/install_plugins" ]]; then
   run "$HOME/.config/tmux/plugins/tpm/bin/install_plugins" || echo "tmux plugin install failed; run prefix+I inside tmux." >&2
+elif ! command -v tmux >/dev/null 2>&1; then
+  echo "tmux is missing: configuration linked, but tmux plugins were not installed." >&2
 fi
 if [[ ! -f "$HOME/.vim/autoload/plug.vim" ]]; then
   run curl -fLo "$HOME/.vim/autoload/plug.vim" --create-dirs \

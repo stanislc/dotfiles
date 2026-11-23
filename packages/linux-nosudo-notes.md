@@ -3,6 +3,12 @@
 Use user-local package managers and keep updates behind `update-local` when
 possible:
 
+The installer offers to install missing tmux into the detected Conda base and
+links it into `~/.local/bin`. Use `./install.sh --profile linux-nosudo -y` to
+accept automatically; noninteractive runs without `-y` skip it with a warning.
+An existing working tmux is reused. This installation requires internet access;
+offline hosts need transferred packages or a compatible bundled runtime.
+
 - Conda/Mamba: Python tooling, git, tmux, neovim when available
 - Cargo: starship, zoxide, eza, fd, ripgrep, bat, dust, procs
 - npm/bun: JavaScript tooling that is not available elsewhere

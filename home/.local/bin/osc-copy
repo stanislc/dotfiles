@@ -8,6 +8,15 @@
 data=$(base64 | tr -d '\n')
 osc="\e]52;c;${data}\a"
 
+# Local macOS copies should not depend on the terminal accepting OSC 52.
+# Keep sending OSC 52 as well for other attached terminals and SSH hops.
+native_copied=0
+if [[ -z "${SSH_CONNECTION:-}" && -z "${SSH_TTY:-}" && -x /usr/bin/pbcopy ]]; then
+  if printf '%s' "$data" | /usr/bin/base64 -D | /usr/bin/pbcopy; then
+    native_copied=1
+  fi
+fi
+
 is_writable_tty() {
   [[ "$1" == /dev/* && -c "$1" && -w "$1" ]]
 }
@@ -30,6 +39,10 @@ client_ttys() {
       cmdline=$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null)
       [[ "$cmdline" == *"$ZELLIJ_SESSION_NAME"* ]] && readlink "/proc/$pid/fd/0" 2>/dev/null
     done
+  elif [[ -n "${ZELLIJ_SESSION_NAME:-}" ]]; then
+    # No /proc (macOS, e.g. a mosh/ssh target): read the client's tty from ps.
+    ps -u "$USER" -o tty=,command= 2>/dev/null |
+      awk -v s="$ZELLIJ_SESSION_NAME" '$2 ~ /zellij$/ && $3 == "attach" && index($0, s) && $1 != "??" { print "/dev/" ($1 ~ /^tty/ ? $1 : "tty" $1) }'
   fi
 }
 
@@ -37,7 +50,7 @@ sent=0
 while IFS= read -r tty; do
   is_writable_tty "$tty" && printf '%b' "$osc" >"$tty" && sent=1
 done < <(client_ttys | sort -u)
-((sent)) && exit 0
+((sent || native_copied)) && exit 0
 
 # Fallbacks when no client tty was found.
 if [[ -n "${SSH_TTY:-}" && -w "${SSH_TTY:-}" ]]; then

@@ -44,7 +44,9 @@ split-divider-color = #FF9500
 title = ""
 macos-titlebar-style = tabs
 macos-non-native-fullscreen = visible-menu
-macos-option-as-alt = true
+macos-option-as-alt = left
+# Fn+Option+Delete = delete word forward (Option+←/→ esc:b/esc:f are Ghostty's macOS defaults).
+keybind = alt+delete=esc:d
 
 # -----------------------------
 # Fonts & Cursor
@@ -83,7 +85,11 @@ notify-on-command-finish-after = 10s
 # -----------------------------
 # Quick Terminal
 # -----------------------------
-quick-terminal-position = center
+# global: needs Accessibility permission for Ghostty (System Settings > Privacy & Security).
+keybind = global:cmd+backslash=toggle_quick_terminal
+quick-terminal-position = top
+quick-terminal-size = 80%
+quick-terminal-screen = mouse
 quick-terminal-animation-duration = 0
 
 # -----------------------------

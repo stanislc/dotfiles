@@ -30,3 +30,4 @@ if [[ -n "$ZELLIJ" ]]; then
     [[ -f "$_shim" ]] && source "$_shim"
     unset _shim
 fi
+export GITHUB_PERSONAL_ACCESS_TOKEN="$(gh auth token 2>/dev/null)"

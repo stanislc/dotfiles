@@ -141,6 +141,7 @@ link_file "$repo_dir/home/.condarc" "$HOME/.condarc"
 link_file "$repo_dir/home/.local/bin/osc-copy" "$HOME/.local/bin/osc-copy"
 link_file "$repo_dir/home/.local/bin/ssh" "$HOME/.local/bin/ssh"
 link_file "$repo_dir/home/.config/zellij/config.kdl" "$HOME/.config/zellij/config.kdl"
+link_file "$repo_dir/home/.config/zellij/themes" "$HOME/.config/zellij/themes"
 
 # tmux loads ~/.tmux.conf IN ADDITION to the XDG config; retire any leftover.
 if [[ -e "$HOME/.tmux.conf" || -L "$HOME/.tmux.conf" ]]; then

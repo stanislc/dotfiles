@@ -1,0 +1,156 @@
+// Based on Atom One Light. UI accents are darkened for use on light selections.
+// https://github.com/atom/one-light-syntax/blob/master/styles/colors.less
+themes {
+    onelight {
+        text_unselected {
+            base 56 58 66
+            background 250 250 250
+            emphasis_0 133 91 1
+            emphasis_1 0 103 141
+            emphasis_2 51 116 50
+            emphasis_3 144 33 142
+        }
+        text_selected {
+            base 56 58 66
+            background 220 229 245
+            emphasis_0 133 91 1
+            emphasis_1 0 103 141
+            emphasis_2 51 116 50
+            emphasis_3 144 33 142
+        }
+        ribbon_selected {
+            base 56 58 66
+            background 188 219 183
+            emphasis_0 146 36 59
+            emphasis_1 104 72 0
+            emphasis_2 113 37 111
+            emphasis_3 34 76 131
+        }
+        ribbon_unselected {
+            base 56 58 66
+            background 230 231 234
+            emphasis_0 146 36 59
+            emphasis_1 104 72 0
+            emphasis_2 113 37 111
+            emphasis_3 34 76 131
+        }
+        ribbon_hover {
+            base 56 58 66
+            background 211 217 229
+            emphasis_0 146 36 59
+            emphasis_1 104 72 0
+            emphasis_2 113 37 111
+            emphasis_3 34 76 131
+        }
+        table_title {
+            base 51 116 50
+            background 250 250 250
+            emphasis_0 133 91 1
+            emphasis_1 0 103 141
+            emphasis_2 51 116 50
+            emphasis_3 144 33 142
+        }
+        table_cell_selected {
+            base 56 58 66
+            background 220 229 245
+            emphasis_0 133 91 1
+            emphasis_1 0 103 141
+            emphasis_2 51 116 50
+            emphasis_3 144 33 142
+        }
+        table_cell_unselected {
+            base 56 58 66
+            background 250 250 250
+            emphasis_0 133 91 1
+            emphasis_1 0 103 141
+            emphasis_2 51 116 50
+            emphasis_3 144 33 142
+        }
+        list_selected {
+            base 56 58 66
+            background 220 229 245
+            emphasis_0 133 91 1
+            emphasis_1 0 103 141
+            emphasis_2 51 116 50
+            emphasis_3 144 33 142
+        }
+        list_unselected {
+            base 56 58 66
+            background 250 250 250
+            emphasis_0 133 91 1
+            emphasis_1 0 103 141
+            emphasis_2 51 116 50
+            emphasis_3 144 33 142
+        }
+        frame_unselected {
+            base 131 134 144
+            background 250 250 250
+            emphasis_0 133 91 1
+            emphasis_1 0 103 141
+            emphasis_2 51 116 50
+            emphasis_3 144 33 142
+        }
+        frame_selected {
+            base 51 116 50
+            background 250 250 250
+            emphasis_0 133 91 1
+            emphasis_1 0 103 141
+            emphasis_2 144 33 142
+            emphasis_3 144 33 142
+        }
+        frame_highlight {
+            base 133 91 1
+            background 250 250 250
+            emphasis_0 144 33 142
+            emphasis_1 133 91 1
+            emphasis_2 133 91 1
+            emphasis_3 133 91 1
+        }
+        exit_code_success {
+            base 51 116 50
+            background 250 250 250
+            emphasis_0 0 103 141
+            emphasis_1 56 58 66
+            emphasis_2 144 33 142
+            emphasis_3 48 93 196
+        }
+        exit_code_error {
+            base 181 46 66
+            background 250 250 250
+            emphasis_0 133 91 1
+            emphasis_1 152 104 1
+            emphasis_2 144 33 142
+            emphasis_3 0 103 141
+        }
+        multiplayer_user_colors {
+            player_1 144 33 142
+            player_2 48 93 196
+            player_3 51 116 50
+            player_4 133 91 1
+            player_5 0 103 141
+            player_6 181 46 66
+            player_7 150 36 72
+            player_8 166 83 10
+            player_9 160 53 117
+            player_10 98 87 162
+        }
+        terminal_colors {
+            black 56 58 66
+            red 202 18 67
+            green 80 161 79
+            yellow 152 104 1
+            blue 64 120 242
+            magenta 166 38 164
+            cyan 1 132 188
+            white 229 229 230
+            bright_black 105 108 119
+            bright_red 228 86 73
+            bright_green 80 161 79
+            bright_yellow 193 132 1
+            bright_blue 64 120 242
+            bright_magenta 166 38 164
+            bright_cyan 1 132 188
+            bright_white 255 255 255
+        }
+    }
+}
